@@ -7,6 +7,8 @@ use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\PembelianController;
+use App\Models\Suplier;
+
 
 Route::get('/', function () {
     return view('welcome');
@@ -17,6 +19,14 @@ Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware('auth')->group(function () {
+
+    Route::get('/datapembelian', function () {
+        $suppliers = Suplier::orderBy('nama', 'asc')->get();
+        $produks = DB::table('produk')->orderBy('kode_produk', 'asc')->get();
+    
+        return view('datapembelian', compact('suppliers', 'produks'));
+    })->name('datapembelian');
+
     Route::get('/product', [ProductController::class, 'index'])->name('product.index');
     Route::get('/product/create', [ProductController::class, 'create'])->name('product.create');
     Route::post('/product/store', [ProductController::class, 'store'])->name('product.store');
