@@ -1,0 +1,123 @@
+<nav class="navbar">
+    <div class="navbar-left">
+        <div class="navbar-brand">
+            <span class="brand-logo">B</span>
+            <h2 class="brand-text">BOX.id</h2>
+        </div>
+    </div>
+
+    <div class="navbar-menu box-nav-actions">
+        <button class="box-nav-btn" type="button" data-fullscreen-toggle aria-label="Toggle fullscreen" title="Toggle fullscreen">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/>
+            </svg>
+        </button>
+
+        <div class="box-dropdown">
+            <button class="box-nav-btn" type="button" data-dropdown-toggle="notifMenu" aria-expanded="false" aria-label="Notifikasi" title="Notifikasi">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M8 2a4 4 0 0 0-4 4v2.5c0 .7-.3 1.4-.8 1.9L2.5 11h11l-.7-.6c-.5-.5-.8-1.2-.8-1.9V6a4 4 0 0 0-4-4Z"/>
+                    <path d="M6.5 13a1.5 1.5 0 0 0 3 0"/>
+                </svg>
+                <span class="box-badge">1</span>
+            </button>
+            <ul class="box-dropdown-menu" id="notifMenu">
+                <li class="box-dropdown-header">Notifikasi</li>
+                <li><a class="box-dropdown-item" href="#">Stok produk menipis</a></li>
+                <li class="box-dropdown-divider"></li>
+                <li><a class="box-dropdown-item box-text-center" href="#">Lihat semua</a></li>
+                <li><a class="box-dropdown-item box-text-center box-text-muted" href="#">Tandai dibaca</a></li>
+            </ul>
+        </div>
+
+<div class="box-dropdown">
+    <button class="box-nav-btn box-user-btn" type="button" data-dropdown-toggle="userMenu" aria-expanded="false">
+        <span class="user-avatar">F</span>
+        <span class="user-greeting">Halo, Fauzan</span>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m4 6 4 4 4-4"/>
+        </svg>
+    </button>
+    <ul class="box-dropdown-menu" id="userMenu">
+        <li><a class="box-dropdown-item" href="#">Profil</a></li>
+        <li><a class="box-dropdown-item" href="#">Pengaturan</a></li>
+        <li class="box-dropdown-divider"></li>
+        <li>
+            <form id="logoutForm" action="/logout" method="POST" style="margin: 0;">
+                <button type="submit" class="box-dropdown-item box-dropdown-btn-item box-text-danger" id="logoutBtn">Keluar</button>
+            </form>
+        </li>
+    </ul>
+</div>
+    </div>
+</nav>
+
+<script>
+    (function () {
+        const fullscreenBtn = document.querySelector('[data-fullscreen-toggle]');
+        if (fullscreenBtn) {
+            fullscreenBtn.addEventListener('click', function () {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                } else {
+                    document.exitFullscreen().catch(() => {});
+                }
+            });
+        }
+
+        const toggles = document.querySelectorAll('[data-dropdown-toggle]');
+        const menus = document.querySelectorAll('.box-dropdown-menu');
+
+        function closeAllMenus(exceptId = null) {
+            menus.forEach(menu => {
+                if (menu.id !== exceptId) {
+                    menu.classList.remove('show');
+                }
+            });
+        }
+
+        toggles.forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const targetId = this.getAttribute('data-dropdown-toggle');
+                const targetMenu = document.getElementById(targetId);
+                if (!targetMenu) return;
+
+                const isOpen = targetMenu.classList.contains('show');
+                closeAllMenus(targetId);
+                targetMenu.classList.toggle('show', !isOpen);
+                this.setAttribute('aria-expanded', String(!isOpen));
+            });
+        });
+
+        document.addEventListener('click', function () {
+            closeAllMenus();
+            toggles.forEach(btn => btn.setAttribute('aria-expanded', 'false'));
+        });
+    })();
+
+    const logoutForm = document.getElementById('logoutForm');
+        if (logoutForm) {
+            logoutForm.addEventListener('submit', function () {
+                if (this.querySelector('input[name="_token"]')) return;
+
+                const metaToken = document.querySelector('meta[name="csrf-token"]');
+                let tokenValue = metaToken ? metaToken.getAttribute('content') : '';
+
+                if (!tokenValue) {
+                    const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+                    if (match) {
+                        tokenValue = decodeURIComponent(match[1]);
+                    }
+                }
+
+                if (tokenValue) {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = '_token';
+                    input.value = tokenValue;
+                    this.appendChild(input);
+                }
+            });
+        }
+</script>
