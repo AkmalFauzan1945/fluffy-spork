@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Suplier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class SupplierController extends Controller
@@ -17,7 +18,11 @@ class SupplierController extends Controller
 
     public function create()
     {
-        return view('suplier.create');
+        $produks = DB::table('produk')
+            ->orderBy('kode_produk', 'asc')
+            ->get();
+
+        return view('suplier.create', compact('produks'));
     }
 
     public function store(Request $request)

@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasTable('produk')) {
+            return;
+        }
+
         Schema::create('produk', function (Blueprint $table) {
             $table->id();
             $table->char('kode_produk', 4)->unique();

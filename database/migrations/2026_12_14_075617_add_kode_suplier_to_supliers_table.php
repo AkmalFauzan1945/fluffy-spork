@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasColumn('supliers', 'kode_suplier')) {
+            return;
+        }
+
         Schema::table('supliers', function (Blueprint $table) {
             $table->string('kode_suplier')->nullable()->after('id');
         });
@@ -15,6 +19,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (!Schema::hasColumn('supliers', 'kode_suplier')) {
+            return;
+        }
+
         Schema::table('supliers', function (Blueprint $table) {
             $table->dropColumn('kode_suplier');
         });

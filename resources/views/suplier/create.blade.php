@@ -47,7 +47,18 @@
 
                         <div class="form-group">
                             <label for="kode_suplier">Kode Suplier</label>
-                            <input type="text" id="kode_suplier" name="kode_suplier" class="form-control" value="{{ old('kode_suplier') }}" required>
+                            <select id="kode_suplier" name="kode_suplier" class="form-control" required>
+    <option value="">-- Pilih Kode Produk --</option>
+    @foreach ($produks as $produk)
+        <option
+            value="{{ $produk->kode_produk }}"
+            {{ old('kode_suplier') == $produk->kode_produk ? 'selected' : '' }}
+        >
+            {{ $produk->kode_produk }} - {{ $produk->nama_produk }}
+        </option>
+    @endforeach
+</select>
+
                         </div>
 
                         <div class="form-group">
